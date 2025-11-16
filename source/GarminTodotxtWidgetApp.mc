@@ -24,7 +24,19 @@ class GarminTodotxtWidgetApp extends App.AppBase {
     if (data != null && data.size() > 0) {
       for (var i = 0; i < data.size(); ++i) {
         var item = data[i];
-        todos.add(item.get("todo"));
+        var todoPrefix = "";
+
+        var context = item.get("context");
+        if (context != null) {
+          todoPrefix += context + " ";
+        }
+
+        var project = item.get("project");
+        if (project != null) {
+          todoPrefix += project + " ";
+        }
+
+        todos.add(todoPrefix + item.get("todo"));
       }
     }
     Ui.switchToView(
