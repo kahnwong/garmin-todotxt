@@ -17,10 +17,11 @@ class GarminTodotxtWidgetView extends Ui.View {
     var words = [];
     var s = text;
     while (s.length() > 0) {
-      var chars = s.toCharArray();
+      var chars = s.toCharArray() as Lang.Array;
       var splitIndex = -1;
+      var spaceChar = " ".toCharArray()[0] as Lang.Char;
       for (var i = 0; i < chars.size(); i++) {
-        if (chars[i] == " ".toCharArray()[0]) {
+        if (chars[i].equals(spaceChar)) {
           splitIndex = i;
           break;
         }
@@ -36,7 +37,7 @@ class GarminTodotxtWidgetView extends Ui.View {
     var lines = [];
     var currentLine = "";
     for (var i = 0; i < words.size(); ++i) {
-      var word = words[i];
+      var word = words[i] as Lang.String;
       if (currentLine.length() == 0) {
         currentLine = word;
       } else if (currentLine.length() + 1 + word.length() <= maxLen) {
@@ -56,16 +57,20 @@ class GarminTodotxtWidgetView extends Ui.View {
     setLayout(Rez.Layouts.MainLayout(dc));
     var allLines = [];
     for (var i = 0; i < _todos.size(); ++i) {
-      var wrapped = wordWrapByWords("- " + _todos[i], _maxCharsPerLine);
+      var todo = _todos[i] as Lang.String;
+      var wrapped = wordWrapByWords("- " + todo, _maxCharsPerLine);
       for (var j = 0; j < wrapped.size(); ++j) {
-        allLines.add(wrapped[j]);
+        allLines.add(wrapped[j] as Lang.String);
       }
     }
 
     // Set up to max rows defined in layout
     for (var row = 1; row <= _rows; ++row) {
       var text = row - 1 < allLines.size() ? allLines[row - 1] : "";
-      View.findDrawableById("row" + row).setText(text);
+      var label = View.findDrawableById("row" + row) as Ui.Text;
+      if (label != null) {
+        label.setText(text);
+      }
     }
   }
 

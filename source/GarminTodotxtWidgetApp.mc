@@ -2,6 +2,7 @@ using Toybox.Application as App;
 using Toybox.WatchUi as Ui;
 using Toybox.System;
 using Toybox.Communications;
+using Toybox.Lang;
 
 class GarminTodotxtWidgetApp extends App.AppBase {
   function initialize() {
@@ -18,25 +19,39 @@ class GarminTodotxtWidgetApp extends App.AppBase {
     return [new GarminTodotxtWidgetView([])];
   }
 
-  function onReceive(responseCode, data) {
+  function onReceive(responseCode as Lang.Number, data as Lang.Dictionary or Lang.String or Null) as Void {
     // Expecting data to be an array of objects with 'id' and 'todo'
     var todos = [];
-    if (data != null && data.size() > 0) {
-      for (var i = 0; i < data.size(); ++i) {
-        var item = data[i];
-        var todoPrefix = "";
-
-        var context = item.get("context");
-        if (context != null) {
-          todoPrefix += context + " ";
+    if (data != null) {
+      // Handle if data is an array directly or wrapped in a dictionary
+      var dataArray = data;
+      if (data instanceof Lang.Dictionary) {
+        // If wrapped, try to extract the array
+        dataArray = data.get("items");
+        if (dataArray == null) {
+          dataArray = data;
         }
+      }
 
-        var project = item.get("project");
-        if (project != null) {
-          todoPrefix += project + " ";
+      if (dataArray instanceof Lang.Array && dataArray.size() > 0) {
+        for (var i = 0; i < dataArray.size(); ++i) {
+          var item = dataArray[i];
+          if (item instanceof Lang.Dictionary) {
+            var todoPrefix = "";
+
+            var context = item.get("context");
+            if (context != null) {
+              todoPrefix += context + " ";
+            }
+
+            var project = item.get("project");
+            if (project != null) {
+              todoPrefix += project + " ";
+            }
+
+            todos.add(todoPrefix + item.get("todo"));
+          }
         }
-
-        todos.add(todoPrefix + item.get("todo"));
       }
     }
     Ui.switchToView(
