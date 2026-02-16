@@ -16,7 +16,8 @@ class GarminTodotxtWidgetApp extends App.AppBase {
   function onStop(state) {}
 
   function getInitialView() {
-    return [new GarminTodotxtWidgetView([])];
+    var view = new GarminTodotxtWidgetView([]);
+    return [view, new GarminTodotxtWidgetDelegate(view)];
   }
 
   function onReceive(responseCode as Lang.Number, data as Lang.Dictionary or Lang.String or Null) as Void {
@@ -54,9 +55,10 @@ class GarminTodotxtWidgetApp extends App.AppBase {
         }
       }
     }
+    var view = new GarminTodotxtWidgetView(todos);
     Ui.switchToView(
-      new GarminTodotxtWidgetView(todos),
-      null,
+      view,
+      new GarminTodotxtWidgetDelegate(view),
       Ui.SLIDE_IMMEDIATE
     );
   }

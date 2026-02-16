@@ -7,6 +7,8 @@ class GarminTodotxtWidgetView extends Ui.View {
   var _todos;
   var _maxCharsPerLine = 20;
   var _rows = 7;
+  var _scrollOffset = 0;
+  var _allLines = [];
 
   function initialize(todos) {
     View.initialize();
@@ -55,22 +57,47 @@ class GarminTodotxtWidgetView extends Ui.View {
 
   function onLayout(dc) {
     setLayout(Rez.Layouts.MainLayout(dc));
-    var allLines = [];
+    _allLines = [];
     for (var i = 0; i < _todos.size(); ++i) {
       var todo = _todos[i] as Lang.String;
       var wrapped = wordWrapByWords("- " + todo, _maxCharsPerLine);
       for (var j = 0; j < wrapped.size(); ++j) {
-        allLines.add(wrapped[j] as Lang.String);
+        _allLines.add(wrapped[j] as Lang.String);
       }
     }
+    updateDisplay();
+  }
 
-    // Set up to max rows defined in layout
+  function updateDisplay() {
     for (var row = 1; row <= _rows; ++row) {
-      var text = row - 1 < allLines.size() ? allLines[row - 1] : "";
+      var lineIndex = _scrollOffset + row - 1;
+      var text = lineIndex < _allLines.size() ? _allLines[lineIndex] : "";
       var label = View.findDrawableById("row" + row) as Ui.Text;
       if (label != null) {
         label.setText(text);
       }
+    }
+  }
+
+  function scrollDown() {
+    if (_scrollOffset + _rows < _allLines.size()) {
+      _scrollOffset += 4;
+      if (_scrollOffset + _rows > _allLines.size()) {
+        _scrollOffset = _allLines.size() - _rows;
+      }
+      updateDisplay();
+      Ui.requestUpdate();
+    }
+  }
+
+  function scrollUp() {
+    if (_scrollOffset > 0) {
+      _scrollOffset -= 4;
+      if (_scrollOffset < 0) {
+        _scrollOffset = 0;
+      }
+      updateDisplay();
+      Ui.requestUpdate();
     }
   }
 
@@ -81,4 +108,23 @@ class GarminTodotxtWidgetView extends Ui.View {
   }
 
   function onHide() {}
+}
+
+class GarminTodotxtWidgetDelegate extends Ui.BehaviorDelegate {
+  var _view;
+
+  function initialize(view) {
+    BehaviorDelegate.initialize();
+    _view = view;
+  }
+
+  function onNextPage() {
+    _view.scrollDown();
+    return true;
+  }
+
+  function onPreviousPage() {
+    _view.scrollUp();
+    return true;
+  }
 }
