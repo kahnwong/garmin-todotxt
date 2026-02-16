@@ -17,6 +17,13 @@ Or alternatively, you have to adjust the source code in this repo to support you
 
 To specify apiEndpoint and apiKey, fill in the values here: `./resources/properties.xml`.
 
+```xml
+<properties>
+    <property id="apiEndpoint" type="string"></property>
+    <property id="apiKey" type="string"></property>
+</properties>
+```
+
 ## Screenshot
 
 ![screenshot](docs/screenshot.webp)
