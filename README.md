@@ -2,7 +2,7 @@
 
 Because I use todotxt, and I want the convenience of checking today's tasks from my garmin.
 
-API endpoint is from [this repo](https://github.com/kahnwong/todotxt-api), but you can write your own that return following api response:
+API endpoint is from [this repo](https://github.com/kahnwong/todotxt), but you can write your own that return following api response:
 
 ```json
 [
